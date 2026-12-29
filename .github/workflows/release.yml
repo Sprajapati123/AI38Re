@@ -1,12 +1,12 @@
 name: Flutter Android Release
-#on:
-#  push:
-#    tags:
-#      - 'v*'
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'v*'
+#on:
+#  push:
+#    branches:
+#      - main
 
 permissions:
   contents: write
