@@ -1,15 +1,14 @@
+import 'package:ai38re/bloc/image/image_bloc.dart';
+import 'package:ai38re/bloc/product/product_bloc.dart';
 import 'package:ai38re/constants/colors.dart';
-import 'package:ai38re/constants/image.dart';
 import 'package:ai38re/repo/image_repo.dart';
 import 'package:ai38re/repo/image_repo_impl.dart';
 import 'package:ai38re/repo/product_repo.dart';
 import 'package:ai38re/repo/product_repo_impl.dart';
 import 'package:ai38re/view/home_screen.dart';
-import 'package:ai38re/viewmodel/image_view_model.dart';
-import 'package:ai38re/viewmodel/product_view_model.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'firebase_options.dart';
 
@@ -25,26 +24,28 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiRepositoryProvider(
       providers: [
-        Provider<ProductRepo>(create: (_) => ProductRepoImpl()),
-
-        ChangeNotifierProvider(
-          create: (context) =>
-              ProductViewModel(productRepo: context.read<ProductRepo>()),
-        ),
-
-        Provider<ImageRepo>(create: (_) => ImageRepoImpl()),
-        ChangeNotifierProvider(
-          create: (context) =>
-              ImageViewModel(imageRepo: context.read<ImageRepo>()),
-        ),
+        RepositoryProvider<ProductRepo>(create: (_) => ProductRepoImpl()),
+        RepositoryProvider<ImageRepo>(create: (_) => ImageRepoImpl()),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: black)),
-        home: HomeScreen(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) =>
+                ProductBloc(productRepo: context.read<ProductRepo>()),
+          ),
+          BlocProvider(
+            create: (context) =>
+                ImageBloc(imageRepo: context.read<ImageRepo>()),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Flutter Demo',
+          theme: ThemeData(colorScheme: .fromSeed(seedColor: black)),
+          home: HomeScreen(),
+        ),
       ),
     );
   }
